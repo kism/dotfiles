@@ -198,7 +198,9 @@ function get_mercury_retrograde() {
 function load_ssh_keys() {
     # This also fixes vscode
     SSH_AGENT_FOLDERS=(${(f)$(ls -1 /tmp | grep ssh)})
-    if [[ -n "$SSH_AGENT_FOLDERS" ]]; then
+    if [[ -S ~/.ssh/agent.sock ]]; then
+        export SSH_AUTH_SOCK=~/.ssh/agent.sock # ~/.ssh/rc keeps this on the newest session's agent
+    elif [[ -n "$SSH_AGENT_FOLDERS" ]]; then
         export SSH_AUTH_SOCK=$(/bin/ls -t /tmp/ssh-**/* | head -1)
     fi
 
