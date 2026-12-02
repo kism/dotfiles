@@ -6,8 +6,9 @@
 #   ./timemachine_exclude.sh PATH...      # also exclude these paths
 #
 # Uses sticky exclusions (tmutil addexclusion): the exclusion is stored on the item
-# itself, follows it if moved, and needs no sudo. Excluding only stops future
-# backups; existing copies age out as old backups are thinned.
+# itself and follows it if moved. The list applies to every account in /Users;
+# other accounts' homes need sudo. Excluding only stops future backups; existing
+# copies age out as old backups are thinned.
 
 if [ "$(uname)" != "Darwin" ]; then
     echo "This script is for MacOS only."
@@ -23,49 +24,52 @@ for arg in "$@"; do
     esac
 done
 
-# Fixed paths to exclude
+# Paths to exclude, relative to each home folder
 paths=(
-    "$HOME/Downloads"
-    "$HOME/Library/Caches"
+    "Downloads"
+    "Library/Caches"
     # Application Support: only re-downloadable / synced stuff. Keep Signal, PrismLauncher,
     # factorio, RetroArch, AddressBook etc. backed up (local-only saves/history).
-    "$HOME/Library/Application Support/Claude"
-    "$HOME/Library/Application Support/Steam"
-    "$HOME/Library/Application Support/discord"
-    "$HOME/Library/Application Support/Google"
-    "$HOME/Library/Application Support/Wineskin"
-    "$HOME/Library/Application Support/Code"
-    "$HOME/Library/Application Support/Firefox"
-    "$HOME/Library/Application Support/com.raycast.macos"
-    "$HOME/Library/Application Support/com.apple.wallpaper"
-    "$HOME/Library/Application Support/Spotify"
-    "$HOME/Library/Application Support/Caches"
-    "$HOME/Library/Application Support/aws-cloudformation-languageserver"
-    "$HOME/Library/Application Support/CrowdedStreet"
-    "$HOME/Library/Application Support/JDownloader 2"
-    "$HOME/Library/Application Support/ComfyUI"
-    "$HOME/Library/Containers/com.docker.docker"
-    "$HOME/Library/Developer/Xcode/DerivedData"
-    "$HOME/Library/Developer/CoreSimulator"
-    "$HOME/.cache"
-    "$HOME/.npm"
-    "$HOME/.pnpm-store"
-    "$HOME/Library/pnpm/store"
-    "$HOME/.local/share/pnpm"
-    "$HOME/.cargo/registry"
-    "$HOME/.rustup"
-    "$HOME/.gradle/caches"
-    "$HOME/.ollama/models"
-    "$HOME/.local/share/uv"
-    "$HOME/go/pkg/mod"
-    "$HOME/.Trash"
-    "$HOME/UTM"
-    "$HOME/VMs"
-    "$HOME/qemu"
-    "$HOME/ROMs"
-    "$HOME/.vscode"
-    "$HOME/Library/Containers/com.utmapp.UTM/Data/Documents" # UTM default VM location
-    "${extra[@]}"
+    "Library/Application Support/Claude"
+    "Library/Application Support/Steam"
+    "Library/Application Support/discord"
+    "Library/Application Support/Google"
+    "Library/Application Support/Wineskin"
+    "Library/Application Support/Code"
+    "Library/Application Support/Firefox"
+    "Library/Application Support/com.raycast.macos"
+    "Library/Application Support/com.apple.wallpaper"
+    "Library/Application Support/Spotify"
+    "Library/Application Support/Caches"
+    "Library/Application Support/aws-cloudformation-languageserver"
+    "Library/Application Support/CrowdedStreet"
+    "Library/Application Support/JDownloader 2"
+    "Library/Application Support/ComfyUI"
+    # MacWhisper: models + caches only; Database/ holds transcripts and imported media
+    "Library/Application Support/MacWhisper/models"
+    "Library/Containers/com.goodsnooze.MacWhisper/Data/Library/Application Support/MacWhisper/models"
+    "Library/Containers/com.goodsnooze.MacWhisper/Data/Library/Caches"
+    "Library/Containers/com.docker.docker"
+    "Library/Developer/Xcode/DerivedData"
+    "Library/Developer/CoreSimulator"
+    ".cache"
+    ".npm"
+    ".pnpm-store"
+    "Library/pnpm/store"
+    ".local/share/pnpm"
+    ".cargo/registry"
+    ".rustup"
+    ".gradle/caches"
+    ".ollama/models"
+    ".local/share/uv"
+    "go/pkg/mod"
+    ".Trash"
+    "UTM"
+    "VMs"
+    "qemu"
+    "ROMs"
+    ".vscode"
+    "Library/Containers/com.utmapp.UTM/Data/Documents" # UTM default VM location
 )
 
 # Paths not owned by you: excluded by fixed path (tmutil addexclusion -p), needs sudo
@@ -89,23 +93,51 @@ dir_names=(
     target # rust
 )
 search_roots=(
-    "$HOME/projects"
-    "$HOME/Documents"
+    projects
+    Documents
 )
 
+# Every account's home folder; homes other than yours are handled with sudo
+homes=("$HOME")
+for h in /Users/*; do
+    [ "$h" = "$HOME" ] || [ "$h" = /Users/Shared ] || [ ! -d "$h" ] || homes+=("$h")
+done
+
+# exclude PATH [sudo]
 exclude() {
-    local p="$1"
-    [ -e "$p" ] || return
-    if tmutil isexcluded "$p" | grep -q '^\[Excluded\]'; then
+    local p="$1" s="$2"
+    $s test -e "$p" || return
+    if $s tmutil isexcluded "$p" | grep -q '^\[Excluded\]'; then
         echo "already  $p"
     elif [ "$DRY_RUN" = 1 ]; then
-        echo "would    $p ($(du -sh "$p" 2>/dev/null | cut -f1))"
+        echo "would    $p ($($s du -sh "$p" 2>/dev/null | cut -f1))"
     else
-        tmutil addexclusion "$p" && echo "excluded $p"
+        $s tmutil addexclusion "$p" && echo "excluded $p"
     fi
 }
 
-for p in "${paths[@]}"; do
+find_args=()
+for name in "${dir_names[@]}"; do
+    find_args+=(-name "$name" -o)
+done
+unset 'find_args[${#find_args[@]}-1]'
+
+for home in "${homes[@]}"; do
+    s=""
+    [ "$home" = "$HOME" ] || s=sudo
+    for rel in "${paths[@]}"; do
+        exclude "$home/$rel" $s
+    done
+    for root in "${search_roots[@]}"; do
+        $s test -d "$home/$root" || continue
+        # -prune stops descending into matches (no node_modules inside node_modules)
+        while IFS= read -r -d '' p; do
+            exclude "$p" $s
+        done < <($s find "$home/$root" -type d \( "${find_args[@]}" \) -prune -print0 2>/dev/null)
+    done
+done
+
+for p in "${extra[@]}"; do
     exclude "$p"
 done
 
@@ -119,20 +151,6 @@ for p in "${sudo_paths[@]}"; do
     else
         sudo tmutil addexclusion -p "$p" && echo "excluded $p (fixed path)"
     fi
-done
-
-find_args=()
-for name in "${dir_names[@]}"; do
-    find_args+=(-name "$name" -o)
-done
-unset 'find_args[${#find_args[@]}-1]'
-
-for root in "${search_roots[@]}"; do
-    [ -d "$root" ] || continue
-    # -prune stops descending into matches (no node_modules inside node_modules)
-    while IFS= read -r -d '' p; do
-        exclude "$p"
-    done < <(find "$root" -type d \( "${find_args[@]}" \) -prune -print0 2>/dev/null)
 done
 
 echo

@@ -327,25 +327,26 @@ def section_local(sub: str, depth: int, top: int) -> None:
         subdirs: list[str] = []
         for d in level:
             try:
-                it = os.scandir(d)
+                # Iteration can fail mid-dir too (iCloud dataless folders: EDEADLK)
+                with os.scandir(d) as it:
+                    entries = list(it)
             except OSError:
                 continue
-            with it:
-                for e in it:
-                    try:
-                        st = e.stat(follow_symlinks=False)
-                    except OSError:
-                        continue
-                    if st.st_dev != dev:  # other volumes, firmlinked system volume
-                        continue
-                    if e.is_dir(follow_symlinks=False):
-                        subdirs.append(e.path)
-                    elif is_excluded(e.path):
-                        excluded[e.path[len(data):]] += st.st_blocks * 512
-                    elif st.st_ino not in seen_inodes:
-                        if st.st_nlink > 1:
-                            seen_inodes.add(st.st_ino)
-                        included[key(e.path)] += st.st_blocks * 512
+            for e in entries:
+                try:
+                    st = e.stat(follow_symlinks=False)
+                except OSError:
+                    continue
+                if st.st_dev != dev:  # other volumes, firmlinked system volume
+                    continue
+                if e.is_dir(follow_symlinks=False):
+                    subdirs.append(e.path)
+                elif is_excluded(e.path):
+                    excluded[e.path[len(data):]] += st.st_blocks * 512
+                elif st.st_ino not in seen_inodes:
+                    if st.st_nlink > 1:
+                        seen_inodes.add(st.st_ino)
+                    included[key(e.path)] += st.st_blocks * 512
         skip = tm_excluded(subdirs) | {p for p in subdirs if p in fixed or p[len(data):] in fixed}
         for p in skip:
             excluded[p[len(data):]] += dir_size(p)
