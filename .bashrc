@@ -78,6 +78,7 @@ export EDITOR=vim
 export VISUAL=vim
 export SYSTEMD_COLORS=true
 export SYSTEMD_PAGER=
+GPG_TTY=$(tty) && export GPG_TTY # pinentry-curses prompts here (git commit -S over ssh)
 
 # Get rust aliases and functions
 if [ -f ~/.cargo/env ]; then

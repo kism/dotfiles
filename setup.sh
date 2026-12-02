@@ -11,7 +11,8 @@ install_base="zsh git git-lfs htop tmux curl wget tree ncdu stow jq"
 install_apt_brew_dnf_pacman="neovim"
 install_pkg="vim-console"
 install_brew="htop tmux wget tree ncdu stow coreutils neovim"
-install_apt="software-properties-common gnupg2"
+install_apt="software-properties-common gnupg2 pinentry-curses"
+install_dnf="pinentry" # gnupg2 only weak-depends on it, and weak deps are off below
 
 function setup_brew() {
     if ! prep_sudo; then
@@ -104,7 +105,7 @@ function setup_dnf() {
         return 0
     fi
 
-    to_install="$install_base $install_apt_brew_dnf_pacman"
+    to_install="$install_base $install_apt_brew_dnf_pacman $install_dnf"
 
     h1 "Updating $PRETTY_NAME"
     h2 "dnf clean all"
