@@ -10,7 +10,7 @@ export DEBIAN_FRONTEND=noninteractive
 install_base="zsh git git-lfs htop tmux curl wget tree ncdu stow jq"
 install_apt_brew_dnf_pacman="neovim"
 install_pkg="vim-console"
-install_brew="htop tmux wget tree ncdu stow coreutils neovim"
+install_brew="htop tmux wget tree ncdu stow coreutils neovim gnupg pinentry-mac"
 install_apt="software-properties-common gnupg2 pinentry-curses"
 install_dnf="pinentry" # gnupg2 only weak-depends on it, and weak deps are off below
 
@@ -35,6 +35,11 @@ function setup_brew() {
     echo
     # shellcheck disable=SC2086 # Required here to split the package list
     brew install $install_brew
+
+    h2 "gpg-agent: pinentry-mac (passphrase prompt in a GUI, can save to Keychain)"
+    mkdir -p ~/.gnupg && chmod 700 ~/.gnupg
+    echo "pinentry-program $(brew --prefix)/bin/pinentry-mac" >~/.gnupg/gpg-agent.conf
+    gpgconf --kill gpg-agent || true
 }
 
 function setup_pkg() {
@@ -306,7 +311,7 @@ if type git >/dev/null; then
     #h2 "Email"
     if [ "$USER" = "kism" ]; then
         h2 "Setting email as username is kism"
-        git config --global user.email "kieran.lost.the.game@gmail.com"
+        git config --global user.email "me@kierangee.au"
     fi
     h2 "Name"
     git config --global user.name "Kieran Gee"
@@ -327,6 +332,19 @@ if type git >/dev/null; then
     h2 "Global git ignore: ~/.gitignore_global"
     printf '%s\n' .DS_Store '.Trash-*' .fseventsd .Spotlight-V100 Thumbs.db >~/.gitignore_global
     git config --global core.excludesfile ~/.gitignore_global
+    # Sign commits if this machine has a GPG key for our email (repo rules require verified signatures)
+    git_email=$(git config --global user.email || true)
+    if type gpg >/dev/null && [ -n "$git_email" ]; then
+        signing_key=$(gpg --list-secret-keys --with-colons "<$git_email>" 2>/dev/null | awk -F: '$1=="sec" {print $5; exit}')
+        if [ -n "$signing_key" ]; then
+            h2 "Commit signing with GPG key $signing_key"
+            git config --global user.signingkey "$signing_key"
+            git config --global commit.gpgsign true
+            git config --global tag.gpgsign true
+        else
+            h3 "No GPG key for $git_email, commit signing not set up"
+        fi
+    fi
 else
     h3 "git not found, skipping"
 fi
