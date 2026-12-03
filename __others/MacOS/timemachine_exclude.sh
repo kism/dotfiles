@@ -74,10 +74,27 @@ paths=(
 
 # Paths not owned by you: excluded by fixed path (tmutil addexclusion -p), needs sudo
 sudo_paths=(
-    /Users/qbtuser/Documents
-    /Users/qbtuser/Movies
     /Applications # reinstall with install_brew_gui.sh / install_appstore.sh
     /opt/homebrew # reinstall with install_brew_cli.sh
+
+    /Users/qbtuser/Documents
+    /Users/qbtuser/Movies
+    /Users/qbtuser/.cache/uv
+    /Users/qbtuser/.vscode/extensions
+    /Users/qbtuser/projects/videoelo_bak
+    "/Users/qbtuser/Library/Application Support/Claude/Cache"
+    "/Users/qbtuser/Library/Application Support/Claude/Code Cache"
+    "/Users/qbtuser/Library/Application Support/Claude/claude-code-vm"
+    "/Users/qbtuser/Library/Application Support/Claude/vm_bundles"
+    "/Users/qbtuser/Library/Application Support/Code/Cache"
+    "/Users/qbtuser/Library/Application Support/Code/CachedExtensionVSIXs"
+    "/Users/qbtuser/Library/Application Support/Google/GoogleUpdater"
+    "/Users/qbtuser/Library/Application Support/com.apple.wallpaper/aerials"
+    "/Users/qbtuser/Library/Application Support/MacWhisper/models"
+    "/Users/qbtuser/Library/Containers/com.goodsnooze.MacWhisper/Data/Library/Caches"
+    "/Users/qbtuser/Library/Containers/com.goodsnooze.MacWhisper/Data/Library/Application Support/MacWhisper/models"
+    # MacWhisper's copies of transcribed media; transcripts live in Database/main.sqlite
+    "/Users/qbtuser/Library/Containers/com.goodsnooze.MacWhisper/Data/Library/Application Support/MacWhisper/Database/ExternalMedia"
 )
 
 # Directory names to exclude wherever they appear under search_roots (regenerable stuff)
