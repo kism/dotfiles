@@ -28,7 +28,15 @@ import tempfile
 from collections import defaultdict
 from contextlib import ExitStack, contextmanager
 
-UNITS = {"": 1, "B": 1, "K": 1024, "M": 1024**2, "G": 1024**3, "T": 1024**4, "P": 1024**5}
+UNITS = {
+    "": 1,
+    "B": 1,
+    "K": 1024,
+    "M": 1024**2,
+    "G": 1024**3,
+    "T": 1024**4,
+    "P": 1024**5,
+}
 COMPARE_RE = re.compile(r"^([+!-])\s+([\d.]+)\s*([KMGTP]?)B?\s+(/.*)$")
 SNAP_RE = re.compile(r"com\.apple\.TimeMachine\.(\d{4}-\d{2}-\d{2}-\d{6})\.backup")
 
@@ -80,7 +88,11 @@ def mounted_snapshot(device: str, stamp: str):
     """Mount a backup snapshot read-only; yields the source volume's data root inside it."""
     mp = tempfile.mkdtemp(prefix=f"tm-{stamp}-")
     snap = f"com.apple.TimeMachine.{stamp}.backup"
-    r = subprocess.run(["mount_apfs", "-o", "ro,nobrowse", "-s", snap, device, mp], capture_output=True, text=True)
+    r = subprocess.run(
+        ["mount_apfs", "-o", "ro,nobrowse", "-s", snap, device, mp],
+        capture_output=True,
+        text=True,
+    )
     if r.returncode:
         os.rmdir(mp)
         raise RuntimeError(f"mount {snap}: {r.stderr.strip()}")
@@ -101,19 +113,29 @@ def mounted_snapshot(device: str, stamp: str):
 def section_destination(vol: tuple[str, str] | None) -> None:
     header("Destination")
     print(run(["tmutil", "destinationinfo"]).strip())
-    share = [line.split(" on ", 1)[1].split(" (smbfs")[0] for line in run(["mount"]).splitlines() if "(smbfs" in line]
+    share = [
+        line.split(" on ", 1)[1].split(" (smbfs")[0]
+        for line in run(["mount"]).splitlines()
+        if "(smbfs" in line
+    ]
     for mp in share:
         u = shutil.disk_usage(mp)
-        print(f"NAS share {mp}: used {human(u.used).strip()} / {human(u.total).strip()}, free {human(u.free).strip()}")
+        print(
+            f"NAS share {mp}: used {human(u.used).strip()} / {human(u.total).strip()}, free {human(u.free).strip()}"
+        )
         for sb in glob.glob(os.path.join(mp, "*.sparsebundle")):
             size = run(["du", "-sk", sb]).split("\t")[0]
             if size.isdigit():
                 print(f"  {os.path.basename(sb)}: {human(int(size) * 1024).strip()}")
     if vol:
         u = shutil.disk_usage(vol[1])
-        print(f"Backup volume {vol[1]} ({vol[0]}): used {human(u.used).strip()}, ceiling {human(u.total).strip()}")
+        print(
+            f"Backup volume {vol[1]} ({vol[0]}): used {human(u.used).strip()}, ceiling {human(u.total).strip()}"
+        )
         if u.total > sum(shutil.disk_usage(m).total for m in share or ["/"]):
-            print("  note: ceiling is bigger than the NAS, so Time Machine only prunes when the NAS is full.")
+            print(
+                "  note: ceiling is bigger than the NAS, so Time Machine only prunes when the NAS is full."
+            )
             print("        Cap it with: sudo tmutil setquota <destination ID> <GB>")
     stale = [d for d in glob.glob("/Volumes/Backups of *") if not vol or d != vol[1]]
     if stale:
@@ -134,8 +156,12 @@ def section_exclusions() -> None:
         print(f"  SkipSystemFiles: {p.get('SkipSystemFiles', False)}")
     except (OSError, plistlib.InvalidFileException) as e:
         print(f"  can't read {prefs}: {e}")
-    sticky = run(["mdfind", "com_apple_backup_excludeItem = 'com.apple.backupd'"], timeout=60).splitlines()
-    print(f"  Sticky (tmutil addexclusion) items: {len(sticky)}  (list: mdfind \"com_apple_backup_excludeItem = 'com.apple.backupd'\")")
+    sticky = run(
+        ["mdfind", "com_apple_backup_excludeItem = 'com.apple.backupd'"], timeout=60
+    ).splitlines()
+    print(
+        f"  Sticky (tmutil addexclusion) items: {len(sticky)}  (list: mdfind \"com_apple_backup_excludeItem = 'com.apple.backupd'\")"
+    )
 
 
 def section_snapshots(snaps: list[str]) -> None:
@@ -165,7 +191,11 @@ def walk_large(root: str, sub: str, min_size: int):
                             stack.append(e.path)
                         elif e.is_file(follow_symlinks=False):
                             st = e.stat(follow_symlinks=False)
-                            size = max(st.st_size, st.st_blocks * 512) if st.st_blocks else st.st_size
+                            size = (
+                                max(st.st_size, st.st_blocks * 512)
+                                if st.st_blocks
+                                else st.st_size
+                            )
                             if size >= min_size:
                                 yield os.path.relpath(e.path, root), size
                     except OSError:
@@ -174,15 +204,21 @@ def walk_large(root: str, sub: str, min_size: int):
             pass
 
 
-def section_large(device: str, snaps: list[str], picked: list[str], sub: str, min_size: int, top: int) -> None:
-    header(f"Files >= {human(min_size).strip()} in {len(picked)}/{len(snaps)} backups (/{sub})")
+def section_large(
+    device: str, snaps: list[str], picked: list[str], sub: str, min_size: int, top: int
+) -> None:
+    header(
+        f"Files >= {human(min_size).strip()} in {len(picked)}/{len(snaps)} backups (/{sub})"
+    )
     seen: dict[str, dict] = {}
     for stamp in picked:
         print(f"  scanning {stamp} ...", file=sys.stderr, flush=True)
         try:
             with mounted_snapshot(device, stamp) as root:
                 for path, size in walk_large(root, sub, min_size):
-                    rec = seen.setdefault(path, {"max": 0, "first": stamp, "last": stamp, "n": 0})
+                    rec = seen.setdefault(
+                        path, {"max": 0, "first": stamp, "last": stamp, "n": 0}
+                    )
                     rec["max"] = max(rec["max"], size)
                     rec["last"] = stamp
                     rec["n"] += 1
@@ -191,12 +227,18 @@ def section_large(device: str, snaps: list[str], picked: list[str], sub: str, mi
     latest = picked[-1]
     rows = sorted(seen.items(), key=lambda kv: kv[1]["max"], reverse=True)
     gone = sum(r["max"] for _, r in rows if r["last"] != latest)
-    print(f"  {len(rows)} files, {human(sum(r['max'] for _, r in rows)).strip()} total "
-          f"({human(gone).strip()} of it no longer in the latest backup)")
-    print(f"  {'size':>7}  {'seen':>5}  {'first':17}  {'last':17}  path   (* = deleted since)")
+    print(
+        f"  {len(rows)} files, {human(sum(r['max'] for _, r in rows)).strip()} total "
+        f"({human(gone).strip()} of it no longer in the latest backup)"
+    )
+    print(
+        f"  {'size':>7}  {'seen':>5}  {'first':17}  {'last':17}  path   (* = deleted since)"
+    )
     for path, r in rows[:top]:
         mark = "*" if r["last"] != latest else " "
-        print(f"  {human(r['max'])}  {r['n']:>2}/{len(picked):<2}  {r['first']}  {r['last']} {mark}/{path}")
+        print(
+            f"  {human(r['max'])}  {r['n']:>2}/{len(picked):<2}  {r['first']}  {r['last']} {mark}/{path}"
+        )
 
 
 def section_du(device: str, stamp: str, sub: str, depth: int, top: int) -> None:
@@ -232,7 +274,7 @@ def section_churn(device: str, older: str, newer: str, depth: int, top: int) -> 
         total += size
         for prefix in (b, a):
             if path.startswith(prefix):
-                path = path[len(prefix):]
+                path = path[len(prefix) :]
                 break
         by_dir["/" + "/".join(path.strip("/").split("/")[:depth])] += size
     if not parsed:
@@ -246,7 +288,11 @@ def section_churn(device: str, older: str, newer: str, depth: int, top: int) -> 
 
 def section_unique(snaps: list[str]) -> None:
     header("Unique size per backup (space freed if deleted)")
-    paths = [l.strip() for l in run(["tmutil", "listbackups"]).splitlines() if l.strip().endswith(".backup")]
+    paths = [
+        l.strip()
+        for l in run(["tmutil", "listbackups"]).splitlines()
+        if l.strip().endswith(".backup")
+    ]
     for p in paths:
         out = run(["tmutil", "uniquesize", p]).strip().splitlines()
         print("  " + (out[-1] if out else f"?  {p}"), flush=True)
@@ -260,10 +306,19 @@ def _xattr_checker():
     import ctypes
 
     libc = ctypes.CDLL("libc.dylib", use_errno=True)
-    libc.getxattr.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint32, ctypes.c_int]
+    libc.getxattr.argtypes = [
+        ctypes.c_char_p,
+        ctypes.c_char_p,
+        ctypes.c_void_p,
+        ctypes.c_size_t,
+        ctypes.c_uint32,
+        ctypes.c_int,
+    ]
     libc.getxattr.restype = ctypes.c_ssize_t
     XATTR_NOFOLLOW = 1
-    return lambda p: libc.getxattr(os.fsencode(p), EXCLUDE_XATTR, None, 0, 0, XATTR_NOFOLLOW) >= 0
+    return lambda p: (
+        libc.getxattr(os.fsencode(p), EXCLUDE_XATTR, None, 0, 0, XATTR_NOFOLLOW) >= 0
+    )
 
 
 def fixed_exclusions() -> set[str]:
@@ -281,7 +336,9 @@ def section_local(sub: str, depth: int, top: int) -> None:
     data = "/System/Volumes/Data"
     start = os.path.join(data, sub) if sub else data
     header(f"Local: what Time Machine would back up under /{sub} (depth {depth})")
-    print("  scanning (a few minutes for the whole disk) ...", file=sys.stderr, flush=True)
+    print(
+        "  scanning (a few minutes for the whole disk) ...", file=sys.stderr, flush=True
+    )
     excluded_xattr = _xattr_checker()
     fixed = fixed_exclusions()
     dev = os.lstat(start).st_dev
@@ -290,7 +347,7 @@ def section_local(sub: str, depth: int, top: int) -> None:
     seen_inodes: set[int] = set()
 
     def is_excluded(path: str) -> bool:
-        logical = path[len(data):] or "/"  # /System/Volumes/Data/Users -> /Users
+        logical = path[len(data) :] or "/"  # /System/Volumes/Data/Users -> /Users
         return path in fixed or logical in fixed or excluded_xattr(path)
 
     def dir_size(d: str) -> int:
@@ -316,7 +373,7 @@ def section_local(sub: str, depth: int, top: int) -> None:
         """Ask tmutil in batches; it knows built-in rules (Caches, Logs, ...) that xattrs don't show."""
         out: set[str] = set()
         for i in range(0, len(dirs), 1000):
-            for line in run(["tmutil", "isexcluded", *dirs[i:i + 1000]]).splitlines():
+            for line in run(["tmutil", "isexcluded", *dirs[i : i + 1000]]).splitlines():
                 if line.startswith("[Excluded]"):
                     out.add(line.split(None, 1)[1].strip())
         return out
@@ -342,20 +399,26 @@ def section_local(sub: str, depth: int, top: int) -> None:
                 if e.is_dir(follow_symlinks=False):
                     subdirs.append(e.path)
                 elif is_excluded(e.path):
-                    excluded[e.path[len(data):]] += st.st_blocks * 512
+                    excluded[e.path[len(data) :]] += st.st_blocks * 512
                 elif st.st_ino not in seen_inodes:
                     if st.st_nlink > 1:
                         seen_inodes.add(st.st_ino)
                     included[key(e.path)] += st.st_blocks * 512
-        skip = tm_excluded(subdirs) | {p for p in subdirs if p in fixed or p[len(data):] in fixed}
+        skip = tm_excluded(subdirs) | {
+            p for p in subdirs if p in fixed or p[len(data) :] in fixed
+        }
         for p in skip:
-            excluded[p[len(data):]] += dir_size(p)
+            excluded[p[len(data) :]] += dir_size(p)
         level = [p for p in subdirs if p not in skip]
 
-    print(f"  would back up: {human(sum(included.values())).strip()}   "
-          f"excluded: {human(sum(excluded.values())).strip()}")
+    print(
+        f"  would back up: {human(sum(included.values())).strip()}   "
+        f"excluded: {human(sum(excluded.values())).strip()}"
+    )
     print("\n  Largest included:")
-    for path, size in sorted(included.items(), key=lambda kv: kv[1], reverse=True)[:top]:
+    for path, size in sorted(included.items(), key=lambda kv: kv[1], reverse=True)[
+        :top
+    ]:
         print(f"  {human(size)}  {path}")
     print("\n  Largest excluded:")
     for path, size in sorted(excluded.items(), key=lambda kv: kv[1], reverse=True)[:15]:
@@ -363,16 +426,50 @@ def section_local(sub: str, depth: int, top: int) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--local", action="store_true", help="size what this Mac would back up now (no backup needed)")
-    ap.add_argument("--large",type=parse_size, metavar="SIZE", help="find files >= SIZE (e.g. 500M, 1G)")
-    ap.add_argument("--samples", type=int, default=10, help="snapshots to scan for --large, spread evenly (default 10)")
-    ap.add_argument("--all", action="store_true", help="scan every snapshot for --large (slow)")
-    ap.add_argument("--du", action="store_true", help="largest dirs in the latest snapshot")
-    ap.add_argument("--churn", action="store_true", help="what changed between the last two snapshots")
-    ap.add_argument("--unique", action="store_true", help="tmutil uniquesize for every backup (slow)")
-    ap.add_argument("--path", default="", help="limit --large/--du to this path inside the backup, e.g. Users/kism")
-    ap.add_argument("--depth", type=int, default=3, help="dir depth for --du/--churn (default 3)")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--local",
+        action="store_true",
+        help="size what this Mac would back up now (no backup needed)",
+    )
+    ap.add_argument(
+        "--large",
+        type=parse_size,
+        metavar="SIZE",
+        help="find files >= SIZE (e.g. 500M, 1G)",
+    )
+    ap.add_argument(
+        "--samples",
+        type=int,
+        default=10,
+        help="snapshots to scan for --large, spread evenly (default 10)",
+    )
+    ap.add_argument(
+        "--all", action="store_true", help="scan every snapshot for --large (slow)"
+    )
+    ap.add_argument(
+        "--du", action="store_true", help="largest dirs in the latest snapshot"
+    )
+    ap.add_argument(
+        "--churn",
+        action="store_true",
+        help="what changed between the last two snapshots",
+    )
+    ap.add_argument(
+        "--unique",
+        action="store_true",
+        help="tmutil uniquesize for every backup (slow)",
+    )
+    ap.add_argument(
+        "--path",
+        default="",
+        help="limit --large/--du to this path inside the backup, e.g. Users/kism",
+    )
+    ap.add_argument(
+        "--depth", type=int, default=3, help="dir depth for --du/--churn (default 3)"
+    )
     ap.add_argument("--top", type=int, default=40, help="rows to show (default 40)")
     args = ap.parse_args()
     sub = args.path.strip("/")
@@ -381,7 +478,10 @@ def main() -> None:
         sys.exit("This script is for MacOS only.")
     if args.local:
         if os.geteuid() != 0:
-            print("warning: not root, other users' files will be skipped.", file=sys.stderr)
+            print(
+                "warning: not root, other users' files will be skipped.",
+                file=sys.stderr,
+            )
         section_local(sub, args.depth, args.top)
         return
     if os.geteuid() != 0:
@@ -391,7 +491,9 @@ def main() -> None:
     section_destination(vol)
     section_exclusions()
     if not vol:
-        sys.exit("\nBackup volume not mounted. Open the .sparsebundle on the NAS share (see --help).")
+        sys.exit(
+            "\nBackup volume not mounted. Open the .sparsebundle on the NAS share (see --help)."
+        )
     device = vol[0]
     snaps = list_snapshots(device)
     section_snapshots(snaps)

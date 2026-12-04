@@ -3,9 +3,24 @@
 # Local version of .github/workflows/check-*.yml, for mac and linux.
 # A missing tool is skipped rather than failed, CI is the real gate.
 # Only tracked files are checked, same as CI.
+# --fix: let shfmt and uv format rewrite files instead of printing a diff.
 
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+
+shfmt_mode=-d
+uv_mode="--check --diff"
+case "${1:-}" in
+'') ;;
+--fix)
+    shfmt_mode=-w
+    uv_mode=
+    ;;
+*)
+    echo "usage: $0 [--fix]" >&2
+    exit 2
+    ;;
+esac
 
 rc=0
 h() { printf '\n\033[0;34m==> %s\033[0m\n' "$1"; }
@@ -48,7 +63,7 @@ fi
 h "shfmt"
 if type shfmt >/dev/null 2>&1; then
     # shellcheck disable=SC2086
-    check shfmt shfmt -d -i 4 $shell_files
+    check shfmt shfmt "$shfmt_mode" -i 4 $shell_files
 else
     skip shfmt
 fi
@@ -63,7 +78,7 @@ fi
 h "shfmt (zsh)"
 if type shfmt >/dev/null 2>&1; then
     # shellcheck disable=SC2086
-    check shfmt-zsh shfmt -ln zsh -d -i 4 $zsh_files
+    check shfmt-zsh shfmt -ln zsh "$shfmt_mode" -i 4 $zsh_files
 else
     skip shfmt
 fi
@@ -105,7 +120,7 @@ if type uv >/dev/null 2>&1; then
         grep -lE '^#!.*python' $(git ls-files .local/bin)
     )
     # shellcheck disable=SC2086
-    check "uv format" uv format --preview-features format-command --check --diff -- $py_files
+    check "uv format" uv format --preview-features format-command $uv_mode -- $py_files
 else
     skip uv
 fi
