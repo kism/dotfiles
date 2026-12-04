@@ -6,7 +6,7 @@
 typeset -U path # no duplicate PATH entries in nested shells, only holds for path=(...) not PATH=...
 
 # set PATH so it includes user's private bin if it exists
-if [ -d "$HOME/.local/bin" ]; then
+if [[ -d "$HOME/.local/bin" ]]; then
     path=("$HOME/.local/bin" $path)
 fi
 
@@ -170,10 +170,10 @@ else
     SPACING_SYMBOLS_BEFORE=" "
 fi
 
-function get_mercury_retrograde() {
+get_mercury_retrograde() {
     RESULT=""
     RETROGRADETEMPFILE=~/.config/mercuryretrograde
-    if ! [ -f $RETROGRADETEMPFILE ]; then
+    if [[ ! -f $RETROGRADETEMPFILE ]]; then
         mkdir -p ~/.config/ >/dev/null
         touch -a -m -t 197001010000.00 $RETROGRADETEMPFILE
     fi
@@ -196,7 +196,7 @@ function get_mercury_retrograde() {
     echo -e "$RESULT"
 }
 
-function load_ssh_keys() {
+load_ssh_keys() {
     # This also fixes vscode
     SSH_AGENT_FOLDERS=(${(f)$(ls -1 /tmp | grep ssh)})
     if [[ -S ~/.ssh/agent.sock ]]; then
@@ -220,11 +220,11 @@ function load_ssh_keys() {
     fi
 }
 
-function get_ssh_keys_loaded() {
+get_ssh_keys_loaded() {
     [[ -n "$SSH_AUTH_SOCK" ]] && echo 1 || echo 0 # If we have an SSH_AUTH_SOCK we have a key loaded
 }
 
-function check_modern_terminal() {
+check_modern_terminal() {
     [[ "$TERM" != vt* && "$TERM" != linux && "$TERM" != dumb ]] # Easier to check if it not a legacy terminal
 }
 
@@ -236,7 +236,7 @@ load_ssh_keys
 
 # region: startup message
 ## Operating system
-if test -f /etc/os-release; then # Linux
+if [[ -f /etc/os-release ]]; then # Linux
     echo -e "$(. /etc/os-release && echo "$PRETTY_NAME"), \c" # subshell, keeps NAME/ID/VERSION out of the shell
 elif type sw_vers >/dev/null; then # MacOS
     echo -e "$(sw_vers | grep -E "ProductName|ProductVersion" | awk '{print $2}' | tr '\n' ' ' | sed 's/.$//'), \c"
@@ -272,11 +272,11 @@ fi
 
 # region: local programming tools
 ## Node Version Manager, only if actually installed
-if [ -s "$HOME/.nvm/nvm.sh" ]; then
+if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
     export NVM_DIR="$HOME/.nvm"
     \. "$NVM_DIR/nvm.sh" --no-use # This loads nvm
     NVM_COMPLETION="$NVM_DIR/bash_completion"
-elif [ -s /opt/homebrew/opt/nvm/nvm.sh ]; then
+elif [[ -s /opt/homebrew/opt/nvm/nvm.sh ]]; then
     export NVM_DIR="$HOME/.nvm" # brew keeps the script in the cellar, the versions here
     \. /opt/homebrew/opt/nvm/nvm.sh --no-use
     NVM_COMPLETION=/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm
@@ -291,12 +291,12 @@ if [[ -s "$NVM_DIR/alias/default" ]]; then
 fi
 
 ## Rust
-if [ -f "$HOME/.cargo/env" ]; then
+if [[ -f "$HOME/.cargo/env" ]]; then
     source "$HOME/.cargo/env"
 fi
 
 ## Go
-if [ -d "$HOME/go/bin" ]; then
+if [[ -d "$HOME/go/bin" ]]; then
     path=("$HOME/go/bin" $path)
 fi
 
