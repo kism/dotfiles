@@ -15,7 +15,9 @@ HOST = "https://192.168.24.1"
 UUID = "75042d82-e8ad-4fbb-81c9-abb3ffd68699"
 NET = ipaddress.ip_network("192.168.24.0/24")
 
-auth = base64.b64encode(f"{os.environ['OPNSENSE_KEY']}:{os.environ['OPNSENSE_SECRET']}".encode()).decode()
+auth = base64.b64encode(
+    f"{os.environ['OPNSENSE_KEY']}:{os.environ['OPNSENSE_SECRET']}".encode()
+).decode()
 ctx = ssl._create_unverified_context()  # router has a self-signed cert
 
 
@@ -49,14 +51,31 @@ if my_ip in ips:
     print(f"{my_ip} already in alias")
 else:
     ips.append(my_ip)
-    print(api(f"firewall/alias/set_item/{UUID}", {
-        "alias": {
-            "enabled": "1", "name": "TempPentanetClients", "type": "host", "proto": "", "categories": "",
-            "updatefreq": "", "content": "\n".join(ips), "path_expression": "", "authtype": "",
-            "username": "", "password": "", "interface": "", "counters": "0", "expire": "", "description": "",
-        },
-        "network_content": "",
-        "authgroup_content": "",
-    }))
+    print(
+        api(
+            f"firewall/alias/set_item/{UUID}",
+            {
+                "alias": {
+                    "enabled": "1",
+                    "name": "TempPentanetClients",
+                    "type": "host",
+                    "proto": "",
+                    "categories": "",
+                    "updatefreq": "",
+                    "content": "\n".join(ips),
+                    "path_expression": "",
+                    "authtype": "",
+                    "username": "",
+                    "password": "",
+                    "interface": "",
+                    "counters": "0",
+                    "expire": "",
+                    "description": "",
+                },
+                "network_content": "",
+                "authgroup_content": "",
+            },
+        )
+    )
 
 print(api("firewall/alias/reconfigure", {}))

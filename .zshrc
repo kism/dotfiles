@@ -236,9 +236,9 @@ load_ssh_keys
 
 # region: startup message
 ## Operating system
-if test -f /etc/os-release; then                              # Linux
+if test -f /etc/os-release; then # Linux
     echo -e "$(. /etc/os-release && echo "$PRETTY_NAME"), \c" # subshell, keeps NAME/ID/VERSION out of the shell
-elif type sw_vers >/dev/null; then                            # MacOS
+elif type sw_vers >/dev/null; then # MacOS
     echo -e "$(sw_vers | grep -E "ProductName|ProductVersion" | awk '{print $2}' | tr '\n' ' ' | sed 's/.$//'), \c"
 fi
 

@@ -140,7 +140,9 @@ def main():
         effort = (inp.get("effort") or {}).get("level")
         # ponytail: unknown levels fall back to the word
         ec = {"low": G, "medium": Y, "high": O}.get(effort, X)
-        effort = {"low": "▁", "medium": "▃", "high": "▅", "xhigh": "▇", "max": "█"}.get(effort, effort)
+        effort = {"low": "▁", "medium": "▃", "high": "▅", "xhigh": "▇", "max": "█"}.get(
+            effort, effort
+        )
         out.append(f"{c}{name}{R}" + (f" {ec}{effort}{R}" if effort else ""))
 
     if ctx is not None:
