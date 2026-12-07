@@ -1,8 +1,10 @@
-#!/usr/bin/env bash
+#!/bin/sh
 
 # Download all the dotfiles
 # Exit the script if there is an error
-set -eo pipefail
+set -e
+# shellcheck disable=SC3040
+(set -o pipefail) 2>/dev/null && set -o pipefail # ponytail: not every /bin/sh has pipefail
 
 BASE=${BASE:-https://raw.githubusercontent.com/kism/dotfiles/main} # CI points this at the checkout
 
@@ -22,11 +24,11 @@ chmod +x ~/.local/bin/unarchive # curl drops the exec bit
 echo "Setting up .zshrc..."
 curl --fail --silent -L "$BASE/.zshrc" | sed '/^# simple:skip$/,/^# simple:end$/d' >~/.zshrc
 
-if [ $EUID -eq 0 ]; then # If this is setting up the root user account, make the tmux bar red
+if [ "$(id -u)" -eq 0 ]; then # If this is setting up the root user account, make the tmux bar red
     sed -i 's/green/red/g' ~/.tmux.conf
     sed -i 's/colour10/colour9/g' ~/.tmux.conf
 fi
 
-if [ "$1" == "--gui" ]; then
+if [ "${1:-}" = "--gui" ]; then
     get .config/ghostty/config.ghostty
 fi

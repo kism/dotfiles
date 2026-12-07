@@ -9,14 +9,14 @@ My dotfiles, uses gnu stow to symlink files, alternate option to just fetch basi
 With curl, assuming bash is your shell
 
 ```bash
-curl --silent https://raw.githubusercontent.com/kism/dotfiles/main/setup_simple.sh | bash && exec "$SHELL"
+curl --silent https://raw.githubusercontent.com/kism/dotfiles/main/setup_simple.sh | sh && exec "$SHELL"
 ```
 
 Gui systems, Assumes you have zsh and git installed
 
 ```bash
-curl --silent https://raw.githubusercontent.com/kism/dotfiles/main/setup_simple.sh | bash -s -- --gui
-curl --silent https://raw.githubusercontent.com/kism/dotfiles/main/setup_simple.sh | bash -s -- --no-package-install
+curl --silent https://raw.githubusercontent.com/kism/dotfiles/main/setup_simple.sh | sh -s -- --gui
+curl --silent https://raw.githubusercontent.com/kism/dotfiles/main/setup_simple.sh | sh -s -- --no-package-install
 
 ```
 

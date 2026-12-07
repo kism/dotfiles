@@ -35,7 +35,7 @@ jobs:
         run: bash setup_simple_generate.sh
 
       - name: Run setup script simple
-        run: bash setup_simple.sh
+        run: sh setup_simple.sh
         env:
           BASE: file://${{ github.workspace }} # test this branch, not main
 
@@ -73,7 +73,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run setup script simple
-        run: bash setup_simple.sh
+        run: sh setup_simple.sh
         env:
           BASE: file://${{ github.workspace }} # test this branch, not main
 
