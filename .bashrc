@@ -40,9 +40,9 @@ shopt -s histappend # append, so closing one terminal doesn't clobber another's 
 
 # Prompt
 if [ $EUID -eq 0 ]; then
-    blink=""
-    [[ $HOSTNAME == pve* ]] && blink='\[\e[5m\]' # blink root on Proxmox hosts, danger
-    export PS1="[\[\e[31m\]${blink}\u\[\e[m\]@\[\e[31m\]\h\[\e[m\]] \w\n\[\e[33m\]\\$\[\e[m\] "
+    danger=""
+    [[ $HOSTNAME == pve* ]] && danger='\[\e[7m\]' # reverse-video root on Proxmox hosts, danger
+    export PS1="[\[\e[31m\]${danger}\u\[\e[m\]@\[\e[31m\]\h\[\e[m\]] \w\n\[\e[33m\]\\$\[\e[m\] "
 else
     export PS1="[\[\e[36m\]\u\[\e[m\]@\[\e[36m\]\h\[\e[m\]] \w\n\[\e[35m\]\\$\[\e[m\] "
 fi
