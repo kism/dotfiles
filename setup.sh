@@ -11,8 +11,8 @@ install_base="zsh git git-lfs htop tmux curl wget tree ncdu stow jq"
 install_apt_brew_dnf_pacman="neovim"
 install_pkg="vim-console"
 install_brew="htop tmux wget tree ncdu stow coreutils neovim gnupg pinentry-mac"
-install_apt="software-properties-common gnupg2 pinentry-curses"
-install_dnf="pinentry" # gnupg2 only weak-depends on it, and weak deps are off below
+install_apt="software-properties-common gnupg2 pinentry-curses libatomic1"
+install_dnf="pinentry libatomic" # pinentry: gnupg2 only weak-depends on it, and weak deps are off below
 
 function setup_brew() {
     if ! prep_sudo; then
