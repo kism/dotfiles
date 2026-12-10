@@ -144,7 +144,9 @@ bindkey "^[[B" down-line-or-beginning-search
 
 # region: root user
 if [[ $EUID -eq 0 ]]; then
-    export PS1="%{%F{196}%}%n%{%F{202}%}@%{%F{208}%}%m %{%F{220}%}%~
+    blink=""
+    [[ $HOST == pve* ]] && blink=$'\e[5m' # blink root on Proxmox hosts, danger
+    export PS1="%{%F{196}${blink}%}%n%{"$'\e[25m'"%F{202}%}@%{%F{208}%}%m %{%F{220}%}%~
 %{%F{196}%}#%{%f%} "
     autoload -U compinit
     compinit -i
