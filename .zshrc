@@ -144,9 +144,7 @@ bindkey "^[[B" down-line-or-beginning-search
 
 # region: root user
 if [[ $EUID -eq 0 ]]; then
-    danger=""
-    [[ $HOST == pve* ]] && danger=$'\e[7m' # reverse-video root on Proxmox hosts, danger
-    export PS1="%{%F{196}${danger}%}%n%{"$'\e[27m'"%F{202}%}@%{%F{208}%}%m %{%F{220}%}%~
+    export PS1="%{%F{196}%}%n%{%F{202}%}@%{%F{208}%}%m %{%F{220}%}%~
 %{%F{196}%}#%{%f%} "
     autoload -U compinit
     compinit -i
