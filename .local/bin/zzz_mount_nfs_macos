@@ -12,6 +12,9 @@ pvematt_mounts=("Amarant" "Freya" "Garnet" "Vivi")
 pvewill_mounts=("Beatrix" "Blank" "Quina" "Steiner")
 all_mounts=("${pvewill_mounts[@]}" "${pvematt_mounts[@]}")
 
+# Print a command dimmed, then run it
+run() { print -r -- $'\e[2m'"$*"$'\e[0m'; "$@"; }
+
 echo
 echo "Creating Folders"
 for item in $all_mounts; do
@@ -28,8 +31,8 @@ nfs_server=pvewill.kg.lan
 for item in $pvewill_mounts; do
     mount_path=/Volumes/$item
     echo Mounting $nfs_server export $item to $mount_path
-    mount -t nfs -o resvport,tcp,vers=3,hard,intr,timeo=60 $nfs_server:/srv/$item $mount_path
-    #    mount -t nfs -o resvport,tcp,vers=4.1,soft,timeo=60 $nfs_server:/srv/$item $mount_path
+    run mount -t nfs -o resvport,tcp,vers=3,hard,intr,timeo=60 $nfs_server:/srv/$item $mount_path
+    #    run mount -t nfs -o resvport,tcp,vers=4.1,soft,timeo=60 $nfs_server:/srv/$item $mount_path
 done
 
 echo
@@ -38,10 +41,9 @@ nfs_server=pvematt.kg.lan
 for item in $pvematt_mounts; do
     mount_path=/Volumes/$item
     echo Mounting $nfs_server export $item to $mount_path
-    mount -t nfs -o resvport,tcp,vers=3,soft,timeo=60 $nfs_server:/srv/$item $mount_path
-    #    mount -t nfs -o resvport,tcp,vers=4.1,hard,intr,timeo=60 $nfs_server:/srv/$item $mount_path
+    run mount -t nfs -o resvport,tcp,vers=3,soft,timeo=60 $nfs_server:/srv/$item $mount_path
+    #    run mount -t nfs -o resvport,tcp,vers=4.1,hard,intr,timeo=60 $nfs_server:/srv/$item $mount_path
 done
 
 echo
-echo "df -h -t nfs"
-df -h -t nfs
+run df -h -t nfs
