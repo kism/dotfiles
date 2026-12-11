@@ -32,6 +32,7 @@ formulae=(
     imagemagick
     mpv
     nmap
+    lazygit
     # rdfind
     # go
     # hashicorp/tap/terraform
