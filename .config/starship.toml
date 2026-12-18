@@ -38,3 +38,11 @@ symbol = '⬢ '
 
 [crystal]
 disabled = true
+
+# Scrobbling is critical, flag it when FastScrobbler isn't running (macOS only)
+[custom.scrobbler]
+when = '[ "$(uname)" = Darwin ] && ! pgrep -x FastScrobbler >/dev/null'
+command = 'echo 🎵❌'
+format = '[$output]($style) '
+style = 'red bold'
+shell = ['bash', '--noprofile', '--norc']

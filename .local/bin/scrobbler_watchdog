@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+
+# Relaunch FastScrobbler if it isn't running, and say so. Run every 60s by
+# Library/LaunchAgents/local.scrobbler-watchdog.plist
+# Manage: launchctl bootout gui/$(id -u)/local.scrobbler-watchdog
+#         launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.scrobbler-watchdog.plist
+
+app="FastScrobbler"
+log="$HOME/Library/Logs/scrobbler_watchdog.log"
+
+pgrep -x "$app" >/dev/null && exit 0
+
+notify() {
+    osascript -e "display notification \"$1\" with title \"$app watchdog\" sound name \"Basso\""
+}
+
+echo "$(date '+%F %T') $app not running, relaunching" >>"$log"
+open -a "$app"
+sleep 5
+
+if pgrep -x "$app" >/dev/null; then
+    echo "$(date '+%F %T') relaunched ok" >>"$log"
+    notify "$app was not running, restarted it. Scrobbles may have been missed."
+else
+    echo "$(date '+%F %T') relaunch FAILED" >>"$log"
+    notify "$app is DOWN and relaunch failed. Scrobbling is not happening!"
+fi

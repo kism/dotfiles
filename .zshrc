@@ -258,6 +258,10 @@ if [[ $OSTYPE == darwin* ]]; then
     if mount | grep ' on /Volumes/.*, local' | grep -v nobrowse | grep -qv ' on /Volumes/Recovery '; then
         echo -e ", 💾\c"
     fi
+    # Scrobbling is critical, shout if it isn't running
+    if ! pgrep -x FastScrobbler >/dev/null; then
+        echo -e ", \033[0;31m🎵❌ FastScrobbler DOWN\033[0m\c"
+    fi
 fi
 
 ## If COLORTERM is not set, alert the user
