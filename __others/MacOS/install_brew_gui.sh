@@ -6,11 +6,11 @@ if [ "$(uname)" != "Darwin" ]; then
 fi
 
 casks=(
-    betterdisplay
     cyberduck
     ghostty
     secretive
     thaw@beta
+    mac-mouse-fix
     claude-code
     font-fira-code
     font-iosevka
