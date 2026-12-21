@@ -10,5 +10,7 @@ fi
 # Set working dir
 cd "$(dirname "$0")" || exit
 
-sudo install -D -m 644 policies.json /etc/firefox/policies/policies.json
+# Explicit dir mode: install -D uses root's umask, which may make the dirs unreadable to Firefox
+sudo install -d -m 755 /etc/firefox /etc/firefox/policies
+sudo install -m 644 policies.json /etc/firefox/policies/policies.json
 echo "Installed /etc/firefox/policies/policies.json, restart Firefox and check about:policies"

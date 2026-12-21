@@ -7,7 +7,7 @@
     "NoDefaultBookmarks": true,
     "DontCheckDefaultBrowser": true,
     "TranslateEnabled": true,
-    "IPProtectionAvailable": true,
+    "IPProtectionAvailable": false,
     "VisualSearchEnabled": false,
     "GenerativeAI": {
       "Enabled": false,

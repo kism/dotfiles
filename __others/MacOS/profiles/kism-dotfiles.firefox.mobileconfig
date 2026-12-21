@@ -24,7 +24,7 @@
             <key>NoDefaultBookmarks</key><true/>
             <key>DontCheckDefaultBrowser</key><true/>
             <key>TranslateEnabled</key><true/>
-            <key>IPProtectionAvailable</key><true/>
+            <key>IPProtectionAvailable</key><false/>
             <key>VisualSearchEnabled</key><false/>
             <key>GenerativeAI</key>
             <dict>

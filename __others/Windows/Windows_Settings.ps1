@@ -374,7 +374,7 @@ Set-ItemProperty -Path "$firefoxPolicyPath" -Name "AutofillCreditCardEnabled" -V
 Set-ItemProperty -Path "$firefoxPolicyPath" -Name "NoDefaultBookmarks" -Value 1 -Type DWord
 Set-ItemProperty -Path "$firefoxPolicyPath" -Name "DontCheckDefaultBrowser" -Value 1 -Type DWord
 Set-ItemProperty -Path "$firefoxPolicyPath" -Name "TranslateEnabled" -Value 1 -Type DWord
-Set-ItemProperty -Path "$firefoxPolicyPath" -Name "IPProtectionAvailable" -Value 1 -Type DWord
+Set-ItemProperty -Path "$firefoxPolicyPath" -Name "IPProtectionAvailable" -Value 0 -Type DWord
 Set-ItemProperty -Path "$firefoxPolicyPath" -Name "VisualSearchEnabled" -Value 0 -Type DWord
 Set-ItemProperty -Path "$firefoxPolicyPath\GenerativeAI" -Name "Enabled" -Value 0 -Type DWord
 Set-ItemProperty -Path "$firefoxPolicyPath\GenerativeAI" -Name "Chatbot" -Value 0 -Type DWord
