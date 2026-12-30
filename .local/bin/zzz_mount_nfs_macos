@@ -13,7 +13,10 @@ pvewill_mounts=("Beatrix" "Blank" "Quina" "Steiner")
 all_mounts=("${pvewill_mounts[@]}" "${pvematt_mounts[@]}")
 
 # Print a command dimmed, then run it
-run() { print -r -- $'\e[2m'"$*"$'\e[0m'; "$@"; }
+run() {
+    print -r -- $'\e[2m'"$*"$'\e[0m'
+    "$@"
+}
 
 echo
 echo "Creating Folders"
